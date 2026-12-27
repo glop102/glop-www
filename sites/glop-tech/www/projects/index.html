@@ -1,0 +1,363 @@
+<html>
+    <head>
+        <style>
+            .selection{
+                overflow-y: auto;
+                overflow-x: hidden;
+                padding: 1em;
+                float: left;
+                position: sticky;
+            }
+            .selection a{
+                margin: 0.5em;
+                float: left;
+                clear: left;
+            }
+            .selection a:hover{
+                border:1px solid;
+            }
+
+
+            .content{
+                overflow: auto;
+            }
+            /* Set the common size of images for the page */
+            .content video,
+            .content p,
+            .content figure,
+            .content img{
+                max-width: 80em;
+                max-height: 50%;
+            }
+            /* Special stuff to make images with captions behave*/
+            .content figure{
+                display: inline-block;
+                width: min-content;
+            }
+            .content figure img{
+                height: 100%;
+                display: inline;
+            }
+            .content figure figcaption{
+                display: block;
+            }
+            figure{
+                margin: 0;
+            }
+
+            .active_content{
+                height: 100%;
+                width: 100%;
+                animation-name: active_zooming;
+                animation-duration: 0.75s;
+                overflow: auto;
+            }
+            @keyframes active_zooming{
+                0% {
+                    height:0%;
+                    opacity:0;
+                }
+                100% {
+                    height:100%;
+                    opacity:1;
+                }
+            }
+            .initial_inactive_content{
+                height: 0%;
+                overflow: hidden;
+            }
+            .inactive_content{
+                height: 0%;
+                animation-name: inactive_unzooming;
+                animation-duration: 0.75s;
+                overflow: hidden;
+            }
+            @keyframes inactive_unzooming{
+                0% {
+                    height:100%;
+                    opacity:1;
+                }
+                100% {
+                    height:0%;
+                    opacity:0;
+                }
+            }
+        </style>
+        <script>
+            //This works by removing the class "active_content" from whatever is active and then applying
+            //that class to the intended item
+            function change_active_content_visibility(intended_content_id){
+                var new_active = document.getElementById(intended_content_id)
+                if(null == new_active){
+                    console.error("Asked to make a div id to be active for content but id is not found: "+intended_content_id)
+                    return false;
+                }
+
+                /*Remove the other active element before we make the new element active*/
+                var known_active_elements = document.getElementsByClassName("active_content");
+                if(known_active_elements.length > 1){
+                    console.warn("multiple elements have been marked as active content");
+                }
+                for(let active_element of known_active_elements){
+                    //Remove the active class from the elements
+                    active_element.classList.remove("active_content")
+                    active_element.classList.add("inactive_content")
+                }
+
+                new_active.classList.add("active_content")
+                new_active.classList.remove("inactive_content")
+                new_active.classList.remove("initial_inactive_content")
+                return true;
+            }
+        </script>
+    </head>
+    <body>
+        <!--
+            Unimplemented Projects:
+            Voron Printer Parts
+            keypad_test_board
+            rotary_encoder
+            teaching_board
+            triangle_bot
+            wireless_tests
+            rocm machine learning
+            tv repair
+        -->
+        <div class="selection">
+            <a onclick='change_active_content_visibility("clock");'>
+                Silly Clock Thing
+                <img></img>
+            </a>
+            <a onclick='change_active_content_visibility("portapi");'>
+                PortaPi
+                <img></img>
+            </a>
+            <a onclick='change_active_content_visibility("electric_bike");'>
+                Electric Bike
+                <img></img>
+            </a>
+            <a onclick='change_active_content_visibility("old_printer");'>
+                Cheap Chinese printer
+                <img></img>
+            </a>
+            <a onclick='change_active_content_visibility("server_fans");'>
+                TerminalDogma Fans
+                <img></img>
+            </a>
+            <a onclick='change_active_content_visibility("basement_computers");'>
+                Basement Computers
+                <img></img>
+            </a>
+            <a onclick='change_active_content_visibility("bt_audio_mod");'>
+                Quick BT Audio Mod
+                <img></img>
+            </a>
+            <a onclick='change_active_content_visibility("laser_cutter");'>
+                Laser Cutter Silliness
+                <img></img>
+            </a>
+            <a onclick='change_active_content_visibility("psu");'>
+                Custom PSU Thing
+                <img></img>
+            </a>
+        </div>
+        <div class="content">
+            <div id="clock" class="active_content">
+                <p>Not sure why I got this idea, but I wanted to make a 13 segment display of LEDs soldered to a copper pipe and then an entierly way overboard control board with flying wires between components. It ended up looking not half bad, but entierly impractical.</p>
+                <video src="images/clock/20151213_163711.mp4" controls loop autoplay muted> Video Of a test animation playing on the LED matrices. </video>
+                <p>The above video is a nice loop showing it all working in a more snappy animation than just showing some digits. This is after having gotten all the inter-chip communications done. It is at this point that I was really starting to feel silly for having intentionally gone for a dedicated microcontroller per 13 segment section. A bunch of shift registers that could latch the right values in and a microcontroller with half the pins would have been plenty if I was actually trying to optimize the design.</p>
+                <p>But anyways! Silliness in concept aside, below is a good view of the completed project with it mounted on a board.</p>
+                <img src="images/clock/20150801_171222_trimmed.avif" loading="lazy"></img>
+                <img src="images/clock/20150801_171349.avif" loading="lazy"></img>
+                <p>Lets talk about the design a bit.</p>
+                <p>Ignore the giant transformer on the left, that was an afterthought for where to get the power input, but everything right of it that is soldered down is something actually designed and planned.</p>
+                <p>Continuing from the left, there is a bank of capacitors to smooth out the transformer and rectifier and a basic 7805 linear voltage regulator. The microcontrollers take so little power that I just ran them off of the 7805.
+                The LEDs though take a lot more power and I wanted them to be dimmable without running them on PWM outputs from the MCUs. The blue boards on top of some cork were some cheap pre-made modules.
+                To get enough amperage for the LEDs, I have two in parralel with their outputs and voltage feedback potentiometer soldered together.</p>
+                <p>Below the adjustable voltage supply is the master MCU. It is the data bus controller and actually does the logic for what the slave MCUs will display. For fun, I also attached a tiny speaker to it.
+                At some point I played around with converting MIDIs to play on the clock, but never got around to implementing it to play the same time as showing the time. Would have been easy to have an internal timer interupt periodically to do multitasking.</p>
+                <hr>
+                <p>Random Gallery of Images</p>
+                <figure>
+                    <img src="images/clock/IMG_20150401_170310.avif" loading="lazy"></img>
+                    <figcaption>The LEDs on their own. It is easier to see the construction in this image.</figcaption>
+                </figure>
+                <figure>
+                    <img src="images/clock/IMG_20150331_190351_trimmed.avif" loading="lazy"></img>
+                    <figcaption>To get the LED spacing consistent, I used a laser cutter to make a pattern to set the LEDs in, and then folded the legs over. The common connection is to positive power, and the individual segments have the ground legs set per 'pixel'.</figcaption>
+                </figure>
+                <img src="images/clock/20151215_005426.avif" loading="lazy"></img>
+                <img src="images/clock/20151003_012649.avif" loading="lazy"></img>
+                <img src="images/clock/20151212_125233.avif" loading="lazy"></img>
+                <img src="images/clock/Message_1449941609381.avif" loading="lazy"></img>
+                <img src="images/clock/20151003_012626.avif" loading="lazy"></img>
+                <img src="images/clock/20151003_012715.avif" loading="lazy"></img>
+                <img src="images/clock/IMG_20150721_144307.avif" loading="lazy"></img>
+                <img src="images/clock/Message_1450467545594.avif" loading="lazy"></img>
+            </div>
+            <div id="portapi" class="initial_inactive_content">
+                <p>I felt like having a portable game console thing to do some SNES games with.</p>
+                <p>I had more parts i had to solder together than I originally was planning, but such is iterative design.</p>
+                <img src="images/portapi/20140726_164538.avif" loading="lazy"></img>
+                <img src="images/portapi/20140726_170032.avif" loading="lazy"></img>
+                <img src="images/portapi/20140726_200623.avif" loading="lazy"></img>
+                <img src="images/portapi/20140726_203717.avif" loading="lazy"></img>
+                <img src="images/portapi/20140727_174907.avif" loading="lazy"></img>
+                <img src="images/portapi/20140727_174934.avif" loading="lazy"></img>
+                <img src="images/portapi/20140928_210943.avif" loading="lazy"></img>
+                <img src="images/portapi/20140928_214734.avif" loading="lazy"></img>
+                <img src="images/portapi/20141014_172929.avif" loading="lazy"></img>
+                <img src="images/portapi/20141014_173558.avif" loading="lazy"></img>
+                <img src="images/portapi/20141014_222645.avif" loading="lazy"></img>
+                <img src="images/portapi/20141014_222719.avif" loading="lazy"></img>
+                <img src="images/portapi/20140726_165910.avif" loading="lazy"></img>
+                <img src="images/portapi/20140726_183827.avif" loading="lazy"></img>
+                <img src="images/portapi/20140726_203707.avif" loading="lazy"></img>
+                <img src="images/portapi/20140726_203736.avif" loading="lazy"></img>
+                <img src="images/portapi/20140727_174911.avif" loading="lazy"></img>
+                <img src="images/portapi/20140928_210911.avif" loading="lazy"></img>
+                <img src="images/portapi/20140928_212442.avif" loading="lazy"></img>
+                <img src="images/portapi/20141012_211025.avif" loading="lazy"></img>
+                <img src="images/portapi/20141014_172945.avif" loading="lazy"></img>
+                <img src="images/portapi/20141014_192116.avif" loading="lazy"></img>
+                <img src="images/portapi/20141014_222655.avif" loading="lazy"></img>
+                <p>I decided a couple years later to take a second crack at it with a different screen. I was more thinking of having a standalone home automation control panel, and so it has only a touchscreen thig time.</p>
+                <video src="images/portapi/20211012_213914.mp4" controls loop autoplay muted loading="lazy"></video>
+            </div>
+            <div id="electric_bike" class="initial_inactive_content">
+                <p>In college I had an electric bike that was shared in the robotics club. I probably used it the most, and also did most of the maintence.</p>
+                <p>I missed having such a bike, and so decided to make another one for myself.</p>
+                <img src="images/electric_bike/20200326_170905.avif" loading="lazy"></img>
+                <img src="images/electric_bike/20200913_164555.avif" loading="lazy"></img>
+                <img src="images/electric_bike/20200913_201136.avif" loading="lazy"></img>
+                <img src="images/electric_bike/20211025_184826.avif" loading="lazy"></img>
+                <p>Above is what i ended up with, and below is what I originally tried to do.</p>
+                <p>Originally i was trying to use a larger capacity lithium iron phosphate battery to get some really long range, but the shape was just too large and so i had to put it on the top of the bike.
+                With it so high up, the bike felt unstable and the kick stand no longer worked. In all, this was not something that worked out, and I went back to normal lipo cells.</p>
+                <img src="images/electric_bike/20200329_020743.avif" loading="lazy"></img>
+                <img src="images/electric_bike/20200329_020753.avif" loading="lazy"></img>
+                <img src="images/electric_bike/20200405_162500.avif" loading="lazy"></img>
+            </div>
+            <div id="old_printer" class="initial_inactive_content">
+                <p>My second 3d printer was a cheap knockoff with a lot of compromises. It was a rather fun project to upgrade the
+                    printer to make it more stable and reliable. (the first one was so terrible, it is not really worth mentioning)
+                </p>
+                <p>You can see the final form of the printer with these pics.</p>
+                <img src="images/old_printer/P_20180614_091018_vHDR_Auto.avif" loading="lazy"></img>
+                <img src="images/old_printer/P_20180805_175613_vHDR_Auto.avif" loading="lazy"></img>
+                <img src="images/old_printer/P_20180805_174735_vHDR_Auto.avif" loading="lazy"></img>
+                <img src="images/old_printer/P_20181017_220310_vHDR_Auto_trimmed.avif" loading="lazy"></img>
+                <!-- <img src="images/old_printer/P_20180805_174753_vHDR_Auto.avif"></img> -->
+                <p>The first set of changes was to fix the Z-rods that lift the hot end up and down. The tops would wobble around
+                    terribly and the original motor brackets stuck up too high and let the motors wobble around as well.
+                    The yellow parts you see are fixing those problems while also making the vertical frame more stable with the
+                    plastic parts being a more rigid mounting point.
+                    Also I added in a new part for the corneres to have a threaded rod to stablize the frame from wobbling back and
+                    forth.
+                </p>
+                <img src="images/old_printer/P_20180220_013016_vHDR_Auto.avif" loading="lazy"></img>
+                <img src="images/old_printer/P_20180220_013032_vHDR_Auto.avif" loading="lazy"></img>
+                <img src="images/old_printer/P_20180220_013009_vHDR_Auto.avif" loading="lazy"></img>
+                <p>The vertical of the printer was *still* not stable, and so taller printer would get weird artifacts.
+                    This lead me to make a second revision of the top of the z-rod holder that would combine the threaded rod holder
+                    with it so there was more grabbing onto the frame.
+                </p>
+                <img src="images/old_printer/P_20180315_002528_vHDR_Auto.avif" loading="lazy"></img>
+                <img src="images/old_printer/P_20180315_002727_vHDR_Auto.avif" loading="lazy"></img>
+                <img src="images/old_printer/P_20180315_011222_vHDR_Auto.avif" loading="lazy"></img>
+                <img src="images/old_printer/P_20180315_002427_vHDR_Auto.avif" loading="lazy"></img>
+                <img src="images/old_printer/corner.avif" loading="lazy"></img>
+                <p>The hot end carraige is something I had to tweak a fair amount to finally get to be consistent.</p>
+                <img src="images/old_printer/P_20180307_230858_vHDR_Auto.avif" loading="lazy"></img>
+                <img src="images/old_printer/P_20180307_230935_vHDR_Auto.avif" loading="lazy"></img>
+                <img src="images/old_printer/P_20180307_230826_vHDR_Auto.avif" loading="lazy"></img>
+                <img src="images/old_printer/20190127_194144.avif" loading="lazy"></img>
+                <img src="images/old_printer/20190127_194136.avif" loading="lazy"></img>
+                <img src="images/old_printer/20190127_194202.avif" loading="lazy"></img>
+                <p>I did try a 2-filiment color blending hot end, but it was so jam prone, that I never got any actual prints out of
+                    it. It was a funny shape to try to make a mounting system for as well.</p>
+                <img src="images/old_printer/P_20180913_210826_vHDR_Auto.avif" loading="lazy"></img>
+                <img src="images/old_printer/P_20180913_210802_vHDR_Auto.avif" loading="lazy"></img>
+                <img src="images/old_printer/P_20180913_210753_vHDR_Auto.avif" loading="lazy"></img>
+                <p>Eventually after years of good use, the controller started melting on the heated bed connection. I decided to
+                    finally replace the whole thing with a new printer, which is something I am working on now.</p>
+                <img src="images/old_printer/20220110_143238.avif" loading="lazy"></img>
+            </div>
+            <div id="server_fans" class="initial_inactive_content">
+                <p>The main part of the project was to add some speed controlled fans to a server cabinet I had.</p>
+                <p>I wanted to try my hand at hand crafting a PCB from some copper-clad board and etching away to make traces.
+                The blue covered board is the one that worked, where I gave in and used a laser printer, transparency sheets, and a UV reactive film to make the mask.
+                The black boards was me trying to use spraypaint and a laser cutter to etch away the paint, but the details from it were just too fuzzy.</p>
+                <img src="images/server_fans/20190525_144400.avif" loading="lazy"></img>
+                <img src="images/server_fans/20210521_215549.avif" loading="lazy"></img>
+                <img src="images/server_fans/20210523_182252.avif" loading="lazy"></img>
+                <img src="images/server_fans/20210924_235055.avif" loading="lazy"></img>
+                <p>Also at the same time, a rather quick project of modifying a super-micro case to have quieter fans.</p>
+                <img src="images/server_fans/20210924_224150.avif" loading="lazy"></img>
+                <img src="images/server_fans/20210924_224822.avif" loading="lazy"></img>
+                <img src="images/server_fans/20210924_234300.avif" loading="lazy"></img>
+            </div>
+            <div id="basement_computers" class="initial_inactive_content">
+                <p>This is the original setup: two computers stacked on top of each other. The fans were quiet, but I wanted it even quieter.</p>
+                <img src="images/basement_computers/20200926_132830.avif" loading="lazy"></img>
+                <p>And this is the end result. More space to put random junk on my desks!</p>
+                <img src="images/basement_computers/20240310_234559.avif" loading="lazy"></img>
+                <img src="images/basement_computers/20231223_165803.avif" loading="lazy"></img>
+                <p>The hardware for the monitors and keyboards are in the following pictures.</p>
+                <p>The one computer (on the left) has a thunderbolt dock, since I need to plug in my wireless headphones and game controller dongle and such, along with having an easy to access SD card reader.</p>
+                <p>The other computer (on the right) is just a basic powered USB hub and an old usb dac for sound.</p>
+                <img src="images/basement_computers/20240310_232124.avif" loading="lazy"></img>
+                <img src="images/basement_computers/20240310_232143.avif" loading="lazy"></img>
+                <p>I just have a single wall plate with holes drilled in it to route all the cables through. The basement side i have some foam to be strain relief from the weight of the cables.</p>
+                <img src="images/basement_computers/20240310_232102.avif" loading="lazy"></img>
+                <img src="images/basement_computers/20240310_232011.avif" loading="lazy"></img>
+                <p>The server rack with the 'desktop' computers. The two black cases are them, with a NAS on the bottom. (That blue LED really blows out the color on my phone)</p>
+                <img src="images/basement_computers/20240310_231914.avif" loading="lazy"></img>
+                <img src="images/basement_computers/20240310_231806.avif" loading="lazy"></img>
+                <p>The thunderbolt card keeps giving me trouble, like this cryptic error message.</p>
+                <img src="images/basement_computers/20231130_012232.avif" loading="lazy"></img>
+            </div>
+            <div id="bt_audio_mod" class="initial_inactive_content">
+                <p>I had a device that took audio input via a 3.5mm jack, but I wanted to play music off my phone instead.</p>
+                <p>Amazon had some really cheap BT boards, so I bought one intead of figuring out something more complicated.</p>
+                <img src="images/bt_audio_mod/20240225_220134.avif" loading="lazy"></img>
+                <img src="images/bt_audio_mod/20240226_011607.avif" loading="lazy"></img>
+                <p>The first two images shows what I thought would work, but the plastic case didn't have the clearance for the red wires to wrap around the PCB.
+                It was a real quick change to pull those wires back off, drill some holes in the PCB with no traces, and route the wires that way as you can see in the final image.
+                </p>
+                <img src="images/bt_audio_mod/20240226_014714.avif" loading="lazy"></img>
+                <img src="images/bt_audio_mod/20240226_021830.avif" loading="lazy"></img>
+                <img src="images/bt_audio_mod/20240226_192259.avif" loading="lazy"></img>
+            </div>
+            <div id="laser_cutter" class="initial_inactive_content">
+                <p>One of my largest purchases was a knock-off chinese laser cutter. It is a very bulky thing, but has more power than one of those glowforges.</p>
+                <p>I got the whole thing mounted on a 2x4 and casterwheel thing so I can acutally move it. The 'castors' it has on it do not really work with how tiny they are. Also I needed a shelf on the back to put the water chiller unit to cool the laser.</p>
+                <img src="images/laser_cutter/20210403_182417.avif" loading="lazy"></img>
+                <img src="images/laser_cutter/20210403_182431.avif" loading="lazy"></img>
+                <img src="images/laser_cutter/20210402_164352.avif" loading="lazy"></img>
+                <p>The pallet it was delivered on showed it was apparently a hard travel trip.</p>
+                <img src="images/laser_cutter/20210402_165111.avif" loading="lazy"></img>
+                <img src="images/laser_cutter/20210402_165103.avif" loading="lazy"></img>
+                <p>Here is some pics of me trying to dial in some settings and testing different etching settings.</p>
+                <img src="images/laser_cutter/20210703_234130.avif" loading="lazy"></img>
+                <img src="images/laser_cutter/20210703_231842.avif" loading="lazy"></img>
+                <p>This is me being silly with seeing if it can slice and etch bread. (Yes it did taste like burnt toast, but still
+                    totally soft)</p>
+                <img src="images/laser_cutter/20210409_210438.avif" loading="lazy"></img>
+                <video src="images/laser_cutter/20210409_203037.mp4" controls loading="lazy"></video>
+                <video src="images/laser_cutter/20210409_205404_timelapse.mp4" controls loading="lazy"></video>
+                <p>The cutter is not just a simple works-every-time thing unfortunantly. The one with the chair was me tring to fix one of my large casters after I snapped a couple screws holding it on. The second one is water leaking out of it from the laser cooling loop.</p>
+                <img src="images/laser_cutter/20220326_223013.avif" loading="lazy"></img>
+                <img src="images/laser_cutter/20220812_195658.avif" loading="lazy"></img>
+                <!-- <img src="images/laser_cutter/20210403_183116.avif"></img> Really messy room-->
+            </div>
+            <div id="psu" class="initial_inactive_content">
+                <p>Wanted a simple box with banana plugs that could have the voltage changed. Yeah, a pre-made one would have been better, but I felt like doing this. The large lever main switch is fun to push up and down at least.</p>
+                <img src="images/psu/20190204_223503.avif" loading="lazy"></img>
+                <img src="images/psu/20190204_223512.avif" loading="lazy"></img>
+                <img src="images/psu/20190204_223915.avif" loading="lazy"></img>
+                <img src="images/psu/20190205_124303.avif" loading="lazy"></img>
+            </div>
+        </div>
+    </body>
+</html>
