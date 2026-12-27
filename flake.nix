@@ -20,6 +20,7 @@
           site = path: pkgs.callPackage path { inherit mkServe; };
         in
         {
+          erowiki-net = site ./sites/erowiki-net;
           glop-tech = site ./sites/glop-tech;
         }
       );

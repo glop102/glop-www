@@ -8,6 +8,7 @@ Static websites. Each folder in `sites/` is one site: `www/` holds the files, an
 
 | Site | Folder |
 |---|---|
+| erowiki.net | `sites/erowiki-net` |
 | glop.tech | `sites/glop-tech` |
 
 ## Preview
