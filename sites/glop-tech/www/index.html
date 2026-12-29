@@ -2,68 +2,81 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<title>GlopTech - Personal Stuff</title>
 		<style>
-        /*
-        *{
-			background: #272727;
-        }*/
-		.header{
-			left: 0px;
-			top: 0px;
-		}
-		.header h2{
-			margin-top: 0;
-		}
-		.footer{
-			left: 0px;
-            border: solid;
-		}
-		.sidebarContainer{
-			position: fixed;
-			top: 0;
-			right: 0;
-			height: 100%;
-			width: 30%;
-			margin: 0;
-			overflow: visible;
-			display: inline-block;
-		}
-		body{
-			margin: 0;
-		}
-        a:link{
-            color: #70C0ff;
-        }
-        a:visited{
-            color: #ffafff;
-        }
-        .reliefcontainer{
-            border:solid
-        }
+			:root{
+				color-scheme: dark;
+			}
+			body{
+				margin: 0;
+				padding: 1.25em;
+				background: #272727;
+				color: #e6e6e6;
+				font-family: system-ui, sans-serif;
+				line-height: 1.5;
+			}
+			/* Only as wide as the widest line, so the services box matches it */
+			.content{
+				width: fit-content;
+			}
+			a:link{
+				color: #70c0ff;
+			}
+			a:visited{
+				color: #ffafff;
+			}
+			h1{
+				margin: 0 0 1em;
+				font-size: 1.75em;
+				line-height: 1.2;
+			}
+			h2{
+				margin: 0 0 0.5em;
+				font-size: 1em;
+			}
+			ul{
+				margin: 0;
+				padding: 0;
+				list-style: none;
+			}
+			li{
+				padding: 0.25em 0;
+			}
+			.main_links{
+				font-size: 1.25em;
+			}
+			.services{
+				margin: 2.5em 0;
+				padding: 1em 1.25em;
+				border: 1px solid #555;
+				border-radius: 6px;
+			}
+			footer{
+				color: #b0b0b0;
+			}
 		</style>
 	</head>
 	<body>
-		<div class="header">
-			<a href="/">
-                <h2>Just a simple personal website</h2>
-			</a>
+		<div class="content">
+			<h1>Just a simple personal website</h1>
+
+			<ul class="main_links">
+				<li><a href="https://github.com/glop102">GitHub Account</a></li>
+				<li><a href="/projects">My pseudo-blog of projects</a></li>
+			</ul>
+
+			<div class="services">
+				<h2>Internal Services</h2>
+				<ul>
+					<li><a href="https://glop.tech/webmail">WebMail</a></li>
+					<li><a href="https://home.glop.tech:32400/web/">Plex Media Server</a></li>
+				</ul>
+			</div>
+
+			<footer>
+				Contact the Admin: <a href="mailto:webmaster@glop.tech">webmaster@glop.tech</a>
+			</footer>
 		</div>
-        
-        <a href="/projects">My pseudo-blog of projects</a><br><br>
-        <a href="https://github.com/glop102">GitHub Account</a>
-
-        <h4 style="margin-bottom:0px">Internal Services</h4>
-        <div class="reliefcontainer">
-            <p><a href="https://glop.tech/webmail">WebMail</a></p>
-            <p><a href="https://home.glop.tech:32400/web/">Plex Media Server</a></p>
-        </div>
-        <br/>
-
-        <div class="footer">
-            <p>
-                Contact the Admin: <a href="mailto:webmaster@glop.tech">webmaster@glop.tech</a>
-            </p>
-        </div>
 	</body>
 </html>
