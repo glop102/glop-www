@@ -22,6 +22,21 @@ nix run .#glop-tech.serve          # or, for another port: -- 8081
 It serves the working tree, so edits show up on reload. To build what gets
 deployed instead, use `nix build .#glop-tech.webroot`.
 
+## Screenshots
+
+With a preview running (it can stay in the background), take one with the
+Chromium from the flake's pinned nixpkgs:
+
+```sh
+nix run --inputs-from . nixpkgs#chromium -- --headless --hide-scrollbars \
+  --user-data-dir="$(mktemp -d)" --window-size=1280,800 \
+  --screenshot=/tmp/shot.png http://localhost:8080/projects/
+```
+
+- On Ubuntu, Chromium from Nix aborts with a "SUID sandbox helper" error. Add
+  `--no-sandbox`, and then only open these local previews with it.
+- Each run has its own `--user-data-dir`, so several can run at once.
+
 ## Adding media
 
 This repo is public and git keeps every version forever, so shrink files and
